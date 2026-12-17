@@ -1,11 +1,18 @@
 // ======== CONFIGURAÇÃO — EDITE AQUI ========
 const CONFIG = {
   whatsapp: "5511942443390",
-  waDefault: "Olá! Vim através do site da Wechsel e gostaria de saber mais sobre os serviços de manutenção predial.",
+  waDefault: "Olá! Vim através do site da Wechsel e gostaria de saber mais sobre as soluções de gerenciamento, obras e manutenção predial.",
   offices: {
     sp: { name: "Matriz São Paulo", addr: "Rua Dr. Fonseca Brasil, 207 – Vila Andrade", phone: "+55 11 5678-4848", q: "Rua Dr. Fonseca Brasil, 207, Vila Andrade, São Paulo" },
     rj: { name: "Rio de Janeiro", addr: "Av. Pastor Martin Luther King Jr, 126, Office 1000, salas 925 e 926 – Del Castilho", phone: "+55 21 2303-5260 / 2303-5261 / 2303-5262 / 2303-5263", q: "Av. Pastor Martin Luther King Jr, 126, Del Castilho, Rio de Janeiro" },
     bh: { name: "Belo Horizonte", addr: "Av. Raja Gabáglia, 2000, Sala 207, Torre 1 – Estoril", phone: "", q: "Avenida Raja Gabáglia, 2000, Estoril, Belo Horizonte" },
+  },
+  // Textos da Apresentação Corporativa (slide "Presença nos segmentos")
+  segments: {
+    patrimonio: { n: "01", title: "Patrimônio", desc: "Gestão e operação", img: "images/seg-industria.jpg", alt: "Técnico com capacete monitorando instalações pelo notebook", service: "Patrimônio" },
+    facilities: { n: "02", title: "Facilities", desc: "Gerenciamento da manutenção e de terceiros", img: "images/srv-arcondicionado.jpg", alt: "Técnico fazendo manutenção em ar-condicionado", service: "Facilities" },
+    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, containers e micro células", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", service: "Telecom" },
+    obras: { n: "04", title: "Obras", desc: "Engenharia térmica, civil, elétrica, hidráulica e incêndio", img: "images/srv-obras.jpg", alt: "Engenheiro com capacete observando prédio em construção", service: "Obras" },
   },
 };
 // ===========================================
@@ -16,30 +23,24 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const waLink = (msg) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
 
-/* WhatsApp links */
-$$("[data-wa]").forEach((a) => {
-  a.href = waLink(CONFIG.waDefault);
-  a.target = "_blank";
-  a.rel = "noopener";
-});
+/* WhatsApp */
+$$("[data-wa]").forEach((a) => { a.href = waLink(CONFIG.waDefault); a.target = "_blank"; a.rel = "noopener"; });
 
-/* Ano no rodapé */
+/* Ano e anos de história */
 $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+$$("[data-since]").forEach((el) => { el.dataset.count = new Date().getFullYear() - Number(el.dataset.since); el.textContent = el.dataset.count; });
 
-/* Progresso de rolagem + header + botão WhatsApp compacto */
+/* Rolagem: progresso, header, WhatsApp compacto */
 const progress = $(".progress");
 const header = $(".header");
 const waFloat = $(".wa-float");
-const heroBg = $(".hero-bg");
 let ticking = false;
 function onScroll() {
-  const y = window.scrollY;
+  const y = scrollY;
   const max = document.documentElement.scrollHeight - innerHeight;
   progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   header.classList.toggle("scrolled", y > 40);
   waFloat.classList.toggle("compact", y > 600);
-  if (heroBg && !reduceMotion && y < innerHeight * 1.2) heroBg.style.transform = `translateY(${y * 0.3}px)`;
-  updateStepsLine();
   ticking = false;
 }
 addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
@@ -57,15 +58,15 @@ burger.addEventListener("click", () => setMenu(!menu.classList.contains("open"))
 $$("a", menu).forEach((a) => a.addEventListener("click", () => setMenu(false)));
 addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-/* Link ativo no menu */
-const navLinks = $$('.nav a[href^="#"]:not(.btn)');
-const sectionObs = new IntersectionObserver((entries) => {
+/* Link ativo no menu e no índice lateral */
+const spyLinks = $$('.nav a[href^="#"]:not(.btn), .binder a');
+const spyObs = new IntersectionObserver((entries) => {
   entries.forEach((en) => {
     if (!en.isIntersecting) return;
-    navLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === `#${en.target.id}`));
+    spyLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === `#${en.target.id}`));
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
-navLinks.forEach((l) => { const s = $(l.getAttribute("href")); if (s) sectionObs.observe(s); });
+new Set(spyLinks.map((l) => l.getAttribute("href"))).forEach((h) => { const s = $(h); if (s) spyObs.observe(s); });
 
 /* Título do hero palavra por palavra */
 const title = $("[data-split]");
@@ -99,112 +100,48 @@ if (title) {
 function animateCount(el) {
   const target = Number(el.dataset.count);
   if (reduceMotion) { el.textContent = target.toLocaleString("pt-BR"); return; }
-  const dur = 1800;
-  const start = performance.now();
+  const dur = 1700, start = performance.now();
   const step = (now) => {
     const t = Math.min((now - start) / dur, 1);
-    const eased = 1 - Math.pow(1 - t, 4);
-    el.textContent = Math.round(target * eased).toLocaleString("pt-BR");
+    el.textContent = Math.round(target * (1 - Math.pow(1 - t, 4))).toLocaleString("pt-BR");
     if (t < 1) requestAnimationFrame(step);
   };
   el.textContent = "0";
   requestAnimationFrame(step);
 }
 
-/* Revelar ao rolar (com escalonamento) */
+/* Revelar ao rolar (escalonado) */
 const revealObs = new IntersectionObserver((entries) => {
   entries.forEach((en) => {
     if (!en.isIntersecting) return;
     const el = en.target;
     el.classList.add("in");
     $$("[data-count]", el).forEach(animateCount);
-    if (el.dataset.count) animateCount(el);
     revealObs.unobserve(el);
   });
 }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
-
-$$(".reveal, .map").forEach((el) => {
-  const siblings = $$(":scope > .reveal", el.parentElement);
-  const idx = siblings.indexOf(el);
-  if (idx > 0) el.style.setProperty("--d", `${Math.min(idx, 6) * 0.09}s`);
+$$(".reveal").forEach((el) => {
+  const sibs = $$(":scope > .reveal", el.parentElement);
+  const idx = sibs.indexOf(el);
+  if (idx > 0) el.style.setProperty("--d", `${Math.min(idx, 8) * 0.08}s`);
   revealObs.observe(el);
 });
+/* Lista de serviços entra em cascata */
+const srvList = $("[data-srv-list]");
+$$("li", srvList).forEach((li, i) => li.style.setProperty("--d", `${i * 0.035}s`));
+revealObs.observe(srvList);
+revealObs.observe($(".ino-panels"));
 
-/* Canvas do hero: rede de pontos que reage ao mouse */
-(function heroCanvas() {
-  const canvas = $(".hero-canvas");
+/* Hero: paralaxe do mouse na composição */
+const heroVisual = $("[data-parallax]");
+if (heroVisual && finePointer && !reduceMotion) {
   const hero = $(".hero");
-  if (!canvas || reduceMotion) return;
-  const ctx = canvas.getContext("2d");
-  let w, h, pts, dpr;
-  const mouse = { x: -999, y: -999 };
-
-  function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    w = canvas.clientWidth; h = canvas.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(90, (w * h) / 16000));
-    pts = Array.from({ length: n }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-      s: Math.random() < 0.15 ? 3.4 : 1.8,
-    }));
-  }
-
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); }).observe(hero);
-
-  function loop() {
-    if (!visible) return;
-    ctx.clearRect(0, 0, w, h);
-    for (const p of pts) {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
-      const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
-      if (d < 140) { p.x += dx / d * 1.2; p.y += dy / d * 1.2; }
-    }
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 130) {
-          ctx.strokeStyle = `rgba(20,207,217,${(1 - d / 130) * 0.28})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
-    }
-    for (const p of pts) {
-      ctx.fillStyle = p.s > 3 ? "rgba(203,240,36,.9)" : "rgba(255,255,255,.45)";
-      ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
-    }
-    requestAnimationFrame(loop);
-  }
-
   hero.addEventListener("pointermove", (e) => {
     const r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-    hero.style.setProperty("--x", `${mouse.x}px`);
-    hero.style.setProperty("--y", `${mouse.y}px`);
+    heroVisual.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    heroVisual.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
   });
-  hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -999; });
-  addEventListener("resize", resize);
-  resize();
-})();
-
-/* Inclinação 3D do painel */
-const tilt = $("[data-tilt]");
-if (tilt && finePointer && !reduceMotion) {
-  tilt.addEventListener("pointermove", (e) => {
-    const r = tilt.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    tilt.style.setProperty("--ry", `${px * 12}deg`);
-    tilt.style.setProperty("--rx", `${-py * 12}deg`);
-  });
-  tilt.addEventListener("pointerleave", () => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); });
+  hero.addEventListener("pointerleave", () => { heroVisual.style.setProperty("--px", 0); heroVisual.style.setProperty("--py", 0); });
 }
 
 /* Botões magnéticos */
@@ -219,55 +156,130 @@ if (finePointer && !reduceMotion) {
   });
 }
 
-/* Luz que segue o mouse nos cards de serviço */
-$$(".srv-card").forEach((card) => {
-  card.addEventListener("pointermove", (e) => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--sx", `${e.clientX - r.left}px`);
-    card.style.setProperty("--sy", `${e.clientY - r.top}px`);
-  });
-});
-
-/* Chips do hero levam ao serviço */
-$$(".hero-chips li").forEach((chip) => {
-  chip.tabIndex = 0;
-  chip.setAttribute("role", "link");
-  const go = () => {
-    const card = document.getElementById(chip.dataset.target);
-    if (!card) return;
-    card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    card.classList.add("flash");
-    setTimeout(() => card.classList.remove("flash"), 1600);
+/* Linha do tempo: arrastar, setas, filtro e barra de progresso */
+const track = $(".tl-track");
+if (track) {
+  const bar = $(".tl-bar span");
+  const updateBar = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    const vis = track.clientWidth / track.scrollWidth;
+    bar.style.width = `${Math.max(vis, 0.08) * 100}%`;
+    bar.style.transform = `translateX(${max > 0 ? (track.scrollLeft / max) * ((1 - vis) / vis) * 100 : 0}%)`;
   };
-  chip.addEventListener("click", go);
-  chip.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-});
+  track.addEventListener("scroll", updateBar, { passive: true });
+  addEventListener("resize", updateBar);
+  updateBar();
 
-/* "Solicitar cotação" no card já marca o serviço no formulário */
-$$("[data-service]").forEach((a) => a.addEventListener("click", () => {
+  const stepSize = () => ($(".tl-item", track).offsetWidth + 22) * 2;
+  $$("[data-tl]").forEach((b) => b.addEventListener("click", () => track.scrollBy({ left: stepSize() * Number(b.dataset.tl), behavior: reduceMotion ? "auto" : "smooth" })));
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); track.scrollBy({ left: stepSize() / 2, behavior: "smooth" }); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: -stepSize() / 2, behavior: "smooth" }); }
+  });
+
+  let down = false, startX = 0, startLeft = 0, moved = false;
+  track.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") return;
+    down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+  });
+  addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 4) { moved = true; track.classList.add("dragging"); }
+    track.scrollLeft = startLeft - dx;
+  });
+  addEventListener("pointerup", () => { if (!down) return; down = false; track.classList.remove("dragging"); });
+
+  $$("[data-filter]").forEach((chip) => chip.addEventListener("click", () => {
+    const f = chip.dataset.filter;
+    $$("[data-filter]").forEach((c) => c.classList.toggle("is-active", c === chip));
+    let first = null;
+    $$(".tl-item", track).forEach((it) => {
+      const on = f === "all" || it.dataset.type === f;
+      it.classList.toggle("dim", !on);
+      if (on && !first) first = it;
+    });
+    if (first) track.scrollTo({ left: first.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft), behavior: reduceMotion ? "auto" : "smooth" });
+  }));
+}
+
+/* Segmentos: diamante interativo */
+const segPanel = $(".seg-panel");
+function showSeg(key) {
+  const s = CONFIG.segments[key];
+  if (!s) return;
+  $$(".d-arrow").forEach((a) => { const on = a.dataset.seg === key; a.classList.toggle("is-active", on); a.setAttribute("aria-selected", String(on)); });
+  segPanel.classList.add("swap");
+  setTimeout(() => {
+    $("[data-seg-n]").textContent = `${s.n} / 04`;
+    $("[data-seg-title]").textContent = s.title;
+    $("[data-seg-desc]").textContent = s.desc;
+    const img = $("[data-seg-img]"); img.src = s.img; img.alt = s.alt;
+    $("[data-seg-cta]").dataset.service = s.service;
+    segPanel.classList.remove("swap");
+  }, reduceMotion ? 0 : 220);
+}
+$$(".d-arrow").forEach((a) => a.addEventListener("click", () => showSeg(a.dataset.seg)));
+$$("[data-go-seg]").forEach((a) => a.addEventListener("click", () => showSeg(a.dataset.goSeg)));
+showSeg("patrimonio");
+
+/* "Solicitar cotação" já marca a opção no formulário */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-service]");
+  if (!a) return;
   const radio = $(`input[name="servico"][value="${a.dataset.service}"]`);
   if (radio) radio.checked = true;
-}));
-
-/* Acordeão de diferenciais */
-$$(".acc-item").forEach((item) => {
-  const btn = $(".acc-btn", item);
-  btn.addEventListener("click", () => {
-    const open = !item.classList.contains("is-open");
-    $$(".acc-item").forEach((i) => { i.classList.remove("is-open"); $(".acc-btn", i).setAttribute("aria-expanded", "false"); });
-    item.classList.toggle("is-open", open);
-    btn.setAttribute("aria-expanded", String(open));
-  });
 });
 
-/* Linha de progresso do processo */
-const stepsLine = $(".steps-line");
-function updateStepsLine() {
-  if (!stepsLine) return;
-  const sec = stepsLine.closest("section").getBoundingClientRect();
-  const p = Math.min(Math.max((innerHeight - sec.top) / (sec.height + innerHeight * 0.3), 0), 1);
-  stepsLine.style.setProperty("--p", `${p * 100}%`);
+/* Serviços: busca com destaque */
+const srvInput = $("[data-srv-search]");
+if (srvInput) {
+  const items = $$("li", srvList).map((li) => ({ li, text: li.textContent }));
+  const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  srvInput.addEventListener("input", () => {
+    const q = norm(srvInput.value.trim());
+    let n = 0;
+    items.forEach(({ li, text }) => {
+      const i = q ? norm(text).indexOf(q) : -1;
+      const show = !q || i >= 0;
+      li.classList.toggle("hide", !show);
+      if (show) n++;
+      li.innerHTML = `<span>${i >= 0 ? `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}` : esc(text)}</span>`;
+    });
+    $("[data-srv-count]").textContent = `${n} ${n === 1 ? "serviço" : "serviços"}`;
+    $("[data-srv-empty]").hidden = n > 0;
+  });
 }
+
+/* Inovação: lâmpada + painéis */
+const bulbSvg = $(".bulb-svg");
+function showIno(btn) {
+  $$(".bi").forEach((b) => { const on = b === btn; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
+  bulbSvg.classList.add("has-active");
+  $$(".slice", bulbSvg).forEach((s) => s.classList.toggle("on", s.dataset.slice === btn.dataset.slice));
+  const tab = btn.dataset.tab;
+  $$(".ino-panel").forEach((p) => {
+    const on = p.dataset.panel === tab;
+    if (on && p.hidden) {
+      p.hidden = false; p.classList.add("is-active");
+      $$("[data-count]", p).forEach(animateCount);
+    } else if (!on) { p.hidden = true; p.classList.remove("is-active"); }
+  });
+}
+$$(".bi").forEach((b) => {
+  b.addEventListener("click", () => showIno(b));
+  if (finePointer) {
+    const light = (slice) => $$(".slice", bulbSvg).forEach((s) => s.classList.toggle("on", s.dataset.slice === slice));
+    b.addEventListener("pointerenter", () => light(b.dataset.slice));
+    b.addEventListener("pointerleave", () => light($(".bi.is-active").dataset.slice));
+  }
+});
+$$(".slice[data-slice]", bulbSvg).forEach((s) => {
+  s.style.cursor = "pointer";
+  s.addEventListener("click", () => { const b = $(`.bi[data-slice="${s.dataset.slice}"]`); if (b) showIno(b); });
+});
+showIno($(".bi"));
 
 /* Escritórios: abas + pinos no mapa */
 const officeCard = $(".office-card");
@@ -286,31 +298,37 @@ function showOffice(key) {
     officeCard.classList.remove("swap");
   }, reduceMotion ? 0 : 200);
 }
-$$(".office-tab").forEach((t) => t.addEventListener("click", () => showOffice(t.dataset.office)));
-$$(".pin").forEach((p) => p.addEventListener("click", () => showOffice(p.dataset.office)));
+$$(".office-tab, .pin").forEach((t) => t.addEventListener("click", () => showOffice(t.dataset.office)));
 showOffice("sp");
 
-/* Modal de vídeo (YouTube) */
+/* Modal: vídeo do YouTube e fotos ampliadas */
 const modal = $(".video-modal");
 const frame = $(".video-frame");
 let lastFocus = null;
-function openVideo(id) {
+function openModal(html, isImg, label) {
   lastFocus = document.activeElement;
-  frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo institucional Wechsel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  frame.innerHTML = html;
+  frame.classList.toggle("is-img", isImg);
+  modal.setAttribute("aria-label", label);
   modal.hidden = false;
   document.body.style.overflow = "hidden";
   $(".video-close").focus();
 }
-function closeVideo() {
+function closeModal() {
   modal.hidden = true;
   frame.innerHTML = "";
   document.body.style.overflow = "";
   if (lastFocus) lastFocus.focus();
 }
-$$("[data-video]").forEach((b) => b.addEventListener("click", () => openVideo(b.dataset.video)));
-$(".video-close").addEventListener("click", closeVideo);
-modal.addEventListener("click", (e) => { if (e.target === modal) closeVideo(); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeVideo(); });
+$$("[data-video]").forEach((b) => b.addEventListener("click", () => openModal(
+  `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0" title="Vídeo institucional Wechsel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`, false, "Vídeo institucional")));
+$$("[data-lightbox]").forEach((b) => b.addEventListener("click", () => {
+  const alt = $("img", b).alt;
+  openModal(`<img src="${b.dataset.lightbox}" alt="${alt.replace(/"/g, "&quot;")}">`, true, alt);
+}));
+$(".video-close").addEventListener("click", closeModal);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
 
 /* Formulário de cotação em 2 passos → WhatsApp */
 const form = $("#cot-form");
@@ -340,7 +358,7 @@ if (form) {
     if (!ok) return;
     const lines = [
       "Olá! Vim pelo site da Wechsel e gostaria de solicitar uma cotação.",
-      `Serviço: ${form.servico.value}`,
+      `Solução: ${form.servico.value}`,
       `Nome: ${nome}`,
       form.empresa.value.trim() && `Empresa: ${form.empresa.value.trim()}`,
       `Telefone: ${tel}`,
