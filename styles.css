@@ -446,7 +446,11 @@ strong { font-weight: 600; color: var(--purple); }
 .footer a { text-decoration: none; transition: color .2s; }
 .footer a:hover { color: var(--lime); }
 .footer b { color: #fff; }
-.socials { display: flex; gap: 16px; }
+.socials { display: flex; gap: 12px; margin-top: 18px; }
+.socials .soc { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); color: #fff; transition: background .25s, color .25s, transform .25s; }
+.socials .soc:hover { background: var(--lime); color: var(--purple-deep); transform: translateY(-3px); }
+.topbar .soc { display: inline-grid; place-items: center; }
+.soc svg { display: block; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 50px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); font-size: .85rem; }
 .footer-bottom p { margin: 0; }
 
