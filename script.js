@@ -1,6 +1,7 @@
 // ======== CONFIGURAÇÃO — EDITE AQUI ========
 const CONFIG = {
   whatsapp: "5511942443390",
+  email: "contato@wechsel.com.br",
   waDefault: "Olá! Vim através do site da Wechsel e gostaria de saber mais sobre as soluções de gerenciamento, obras e manutenção predial.",
   offices: {
     sp: { name: "Matriz São Paulo", addr: "Rua Dr. Fonseca Brasil, 207 – Vila Andrade", phone: "(11) 5678-4848", q: "Rua Dr. Fonseca Brasil, 207, Vila Andrade, São Paulo" },
@@ -9,10 +10,10 @@ const CONFIG = {
   },
   // Textos dos segmentos
   segments: {
-    patrimonio: { n: "01", title: "Patrimônio", desc: "Gestão e operação do patrimônio predial, do dia a dia ao planejamento.", img: "images/intro-engenheira.jpg", alt: "Engenheira monitorando sistemas prediais", service: "Patrimônio" },
-    facilities: { n: "02", title: "Facilities", desc: "Gerenciamento da manutenção e dos serviços terceirizados.", img: "images/srv-arcondicionado.jpg", alt: "Técnico fazendo manutenção em ar-condicionado", service: "Facilities" },
-    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, contêineres e microcélulas.", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", service: "Telecom" },
-    obras: { n: "04", title: "Obras", desc: "Engenharia térmica, civil, elétrica, hidráulica e de incêndio.", img: "images/srv-obras.jpg", alt: "Engenheiro com capacete observando prédio em construção", service: "Obras" },
+    patrimonio: { n: "01", title: "Patrimônio", desc: "Gestão e operação do patrimônio predial, do dia a dia ao planejamento.", img: "images/intro-engenheira.jpg", alt: "Engenheira monitorando sistemas prediais", list: ["Gestão e operação de sistemas prediais", "Manutenção preventiva e corretiva", "Laudos técnicos", "Planejamento e alterações de layout"], for: "Ideal para bancos, edifícios corporativos e redes com muitas unidades.", service: "Patrimônio" },
+    facilities: { n: "02", title: "Facilities", desc: "Gerenciamento da manutenção e dos serviços terceirizados.", img: "images/srv-arcondicionado.jpg", alt: "Técnico fazendo manutenção em ar-condicionado", list: ["Gerenciamento da manutenção e de terceiros", "Conservação predial", "Operação de auditórios, eventos e multimídia", "Call center 24 horas"], for: "Ideal para edifícios comerciais, condomínios, hospitais e universidades.", service: "Facilities" },
+    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, contêineres e microcélulas.", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", list: ["Estações telefônicas, CCCs e ERBs", "Infraestrutura de telecomunicações", "Cabeamento estruturado, telefonia e PABX", "Grupo motor gerador e no-break"], for: "Ideal para operadoras, call centers e data rooms.", service: "Telecom" },
+    obras: { n: "04", title: "Obras", desc: "Engenharia térmica, civil, elétrica, hidráulica e de incêndio.", img: "images/srv-obras.jpg", alt: "Engenheiro com capacete observando prédio em construção", list: ["Engenharia térmica, civil e elétrica", "Sistemas hidráulicos e de combate a incêndio", "Gerenciamento de obras", "Projetos, consultoria e planejamento"], for: "Ideal para reformas, retrofit e adequação de espaços corporativos e lojas.", service: "Obras" },
   },
 };
 // ===========================================
@@ -224,6 +225,8 @@ function showSeg(key) {
     $("[data-seg-n]").textContent = `${s.n} / 04`;
     $("[data-seg-title]").textContent = s.title;
     $("[data-seg-desc]").textContent = s.desc;
+    $("[data-seg-list]").innerHTML = s.list.map((t) => `<li><svg><use href="#check"/></svg>${t}</li>`).join("");
+    $("[data-seg-for]").textContent = s.for;
     const img = $("[data-seg-img]"); img.src = s.img; img.alt = s.alt;
     $("[data-seg-cta]").dataset.service = s.service;
     segPanel.classList.remove("swap");
@@ -338,7 +341,7 @@ $(".video-close").addEventListener("click", closeModal);
 modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
 
-/* Formulário de cotação em 2 passos → WhatsApp */
+/* Formulário de cotação em 2 passos → WhatsApp ou e-mail */
 const form = $("#cot-form");
 if (form) {
   const steps = $$(".fstep", form);
@@ -358,6 +361,7 @@ if (form) {
   $("[data-prev]", form).addEventListener("click", () => go(1));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const via = (e.submitter && e.submitter.dataset.send) || "wa";
     if (!form.servico.value) { go(1); $('[data-err="1"]', form).hidden = false; return; }
     const nome = form.nome.value.trim();
     const tel = form.telefone.value.trim();
@@ -373,7 +377,12 @@ if (form) {
       form.email.value.trim() && `E-mail: ${form.email.value.trim()}`,
       form.mensagem.value.trim() && `Mensagem: ${form.mensagem.value.trim()}`,
     ].filter(Boolean);
-    window.open(waLink(lines.join("\n")), "_blank", "noopener");
+    if (via === "email") {
+      const subject = `Cotação pelo site: ${form.servico.value}`;
+      location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    } else {
+      window.open(waLink(lines.join("\n")), "_blank", "noopener");
+    }
   });
 }
 
