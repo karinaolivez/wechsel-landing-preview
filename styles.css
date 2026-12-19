@@ -79,15 +79,6 @@ strong { font-weight: 600; color: var(--purple); }
 .burger[aria-expanded="true"] span:first-child { top: 22px; transform: rotate(45deg); }
 .burger[aria-expanded="true"] span:last-child { top: 22px; transform: rotate(-45deg); }
 
-/* ===== Índice lateral (abas de fichário, como na apresentação) ===== */
-.binder { position: fixed; right: 0; top: 50%; z-index: 150; display: flex; flex-direction: row-reverse; align-items: center; transform: translateY(-50%); filter: drop-shadow(-4px 0 10px rgba(0,0,0,.14)); }
-.binder a { --c: var(--purple); width: 9px; height: 168px; margin-left: -2px; background: var(--c); text-decoration: none;
-  writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center;
-  font: 600 .8rem var(--head); white-space: nowrap; overflow: hidden; color: transparent;
-  border-radius: 0 12px 12px 0; transition: width .35s var(--ease), color .2s, height .35s var(--ease); }
-.binder:hover a, .binder:focus-within a { width: 28px; color: #fff; }
-.binder a.active { width: 30px; height: 214px; color: #fff; }
-.binder a:hover { height: 200px; }
 
 /* ===== Elementos de seção ===== */
 .section { position: relative; padding-block: 110px; }
@@ -465,7 +456,6 @@ strong { font-weight: 600; color: var(--purple); }
   box-shadow: 0 6px 18px rgba(0,0,0,.18); font: 700 .74rem var(--body); letter-spacing: .14em; text-transform: uppercase; text-align: center; pointer-events: none; }
 
 /* ===== Responsivo ===== */
-@media (max-width: 1300px) { .binder { display: none; } }
 @media (max-width: 1100px) {
   .nav a:not(.btn) { padding: 8px 8px; font-size: .88rem; }
   .header-cta { display: none; }

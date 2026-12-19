@@ -59,7 +59,7 @@ $$("a", menu).forEach((a) => a.addEventListener("click", () => setMenu(false)));
 addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
 /* Link ativo no menu e no índice lateral */
-const spyLinks = $$('.nav a[href^="#"]:not(.btn), .binder a');
+const spyLinks = $$('.nav a[href^="#"]:not(.btn)');
 const spyObs = new IntersectionObserver((entries) => {
   entries.forEach((en) => {
     if (!en.isIntersecting) return;
