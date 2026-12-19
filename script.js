@@ -4,14 +4,14 @@ const CONFIG = {
   waDefault: "Olá! Vim através do site da Wechsel e gostaria de saber mais sobre as soluções de gerenciamento, obras e manutenção predial.",
   offices: {
     sp: { name: "Matriz São Paulo", addr: "Rua Dr. Fonseca Brasil, 207 – Vila Andrade", phone: "+55 11 5678-4848", q: "Rua Dr. Fonseca Brasil, 207, Vila Andrade, São Paulo" },
-    rj: { name: "Rio de Janeiro", addr: "Av. Pastor Martin Luther King Jr, 126, Office 1000, salas 925 e 926 – Del Castilho", phone: "+55 21 2303-5260 / 2303-5261 / 2303-5262 / 2303-5263", q: "Av. Pastor Martin Luther King Jr, 126, Del Castilho, Rio de Janeiro" },
-    bh: { name: "Belo Horizonte", addr: "Av. Raja Gabáglia, 2000, Sala 207, Torre 1 – Estoril", phone: "", q: "Avenida Raja Gabáglia, 2000, Estoril, Belo Horizonte" },
+    rj: { name: "Rio de Janeiro", addr: "Av. Pastor Martin Luther King Jr., 126, Office 1000, salas 925 e 926 – Del Castilho", phone: "+55 21 2303-5260 / 2303-5261 / 2303-5262 / 2303-5263", q: "Av. Pastor Martin Luther King Jr., 126, Del Castilho, Rio de Janeiro" },
+    bh: { name: "Belo Horizonte", addr: "Av. Raja Gabaglia, 2000, Sala 207, Torre 1 – Estoril", phone: "", q: "Avenida Raja Gabaglia, 2000, Estoril, Belo Horizonte" },
   },
   // Textos da Apresentação Corporativa (slide "Presença nos segmentos")
   segments: {
     patrimonio: { n: "01", title: "Patrimônio", desc: "Gestão e operação", img: "images/seg-industria.jpg", alt: "Técnico com capacete monitorando instalações pelo notebook", service: "Patrimônio" },
     facilities: { n: "02", title: "Facilities", desc: "Gerenciamento da manutenção e de terceiros", img: "images/srv-arcondicionado.jpg", alt: "Técnico fazendo manutenção em ar-condicionado", service: "Facilities" },
-    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, containers e micro células", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", service: "Telecom" },
+    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, contêineres e microcélulas", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", service: "Telecom" },
     obras: { n: "04", title: "Obras", desc: "Engenharia térmica, civil, elétrica, hidráulica e incêndio", img: "images/srv-obras.jpg", alt: "Engenheiro com capacete observando prédio em construção", service: "Obras" },
   },
 };
