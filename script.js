@@ -3,16 +3,16 @@ const CONFIG = {
   whatsapp: "5511942443390",
   waDefault: "Olá! Vim através do site da Wechsel e gostaria de saber mais sobre as soluções de gerenciamento, obras e manutenção predial.",
   offices: {
-    sp: { name: "Matriz São Paulo", addr: "Rua Dr. Fonseca Brasil, 207 – Vila Andrade", phone: "+55 11 5678-4848", q: "Rua Dr. Fonseca Brasil, 207, Vila Andrade, São Paulo" },
-    rj: { name: "Rio de Janeiro", addr: "Av. Pastor Martin Luther King Jr., 126, Office 1000, salas 925 e 926 – Del Castilho", phone: "+55 21 2303-5260 / 2303-5261 / 2303-5262 / 2303-5263", q: "Av. Pastor Martin Luther King Jr., 126, Del Castilho, Rio de Janeiro" },
+    sp: { name: "Matriz São Paulo", addr: "Rua Dr. Fonseca Brasil, 207 – Vila Andrade", phone: "(11) 5678-4848", q: "Rua Dr. Fonseca Brasil, 207, Vila Andrade, São Paulo" },
+    rj: { name: "Rio de Janeiro", addr: "Av. Pastor Martin Luther King Jr., 126, Office 1000, salas 925 e 926 – Del Castilho", phone: "(21) 2303-5260", q: "Av. Pastor Martin Luther King Jr., 126, Del Castilho, Rio de Janeiro" },
     bh: { name: "Belo Horizonte", addr: "Av. Raja Gabaglia, 2000, Sala 207, Torre 1 – Estoril", phone: "", q: "Avenida Raja Gabaglia, 2000, Estoril, Belo Horizonte" },
   },
-  // Textos da Apresentação Corporativa (slide "Presença nos segmentos")
+  // Textos dos segmentos
   segments: {
-    patrimonio: { n: "01", title: "Patrimônio", desc: "Gestão e operação", img: "images/seg-industria.jpg", alt: "Técnico com capacete monitorando instalações pelo notebook", service: "Patrimônio" },
-    facilities: { n: "02", title: "Facilities", desc: "Gerenciamento da manutenção e de terceiros", img: "images/srv-arcondicionado.jpg", alt: "Técnico fazendo manutenção em ar-condicionado", service: "Facilities" },
-    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, contêineres e microcélulas", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", service: "Telecom" },
-    obras: { n: "04", title: "Obras", desc: "Engenharia térmica, civil, elétrica, hidráulica e incêndio", img: "images/srv-obras.jpg", alt: "Engenheiro com capacete observando prédio em construção", service: "Obras" },
+    patrimonio: { n: "01", title: "Patrimônio", desc: "Gestão e operação do patrimônio predial, do dia a dia ao planejamento.", img: "images/intro-engenheira.jpg", alt: "Engenheira monitorando sistemas prediais", service: "Patrimônio" },
+    facilities: { n: "02", title: "Facilities", desc: "Gerenciamento da manutenção e dos serviços terceirizados.", img: "images/srv-arcondicionado.jpg", alt: "Técnico fazendo manutenção em ar-condicionado", service: "Facilities" },
+    telecom: { n: "03", title: "Telecom", desc: "Manutenção de estações telefônicas, CCCs, ERBs, contêineres e microcélulas.", img: "images/seg-telecom.jpg", alt: "Técnico trabalhando em torre de telecomunicações ao entardecer", service: "Telecom" },
+    obras: { n: "04", title: "Obras", desc: "Engenharia térmica, civil, elétrica, hidráulica e de incêndio.", img: "images/srv-obras.jpg", alt: "Engenheiro com capacete observando prédio em construção", service: "Obras" },
   },
 };
 // ===========================================
@@ -120,7 +120,17 @@ const revealObs = new IntersectionObserver((entries) => {
     revealObs.unobserve(el);
   });
 }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
-$$(".reveal").forEach((el) => {
+/* Faixas de título começam recortadas (área zero), então o observador
+   acompanha o elemento pai e revela a faixa quando ele entra na tela */
+const bandObs = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    $$(":scope > .band.reveal", en.target).forEach((b) => b.classList.add("in"));
+    bandObs.unobserve(en.target);
+  });
+}, { threshold: 0, rootMargin: "0px 0px -60px 0px" });
+$$(".band.reveal").forEach((b) => bandObs.observe(b.parentElement));
+$$(".reveal:not(.band)").forEach((el) => {
   const sibs = $$(":scope > .reveal", el.parentElement);
   const idx = sibs.indexOf(el);
   if (idx > 0) el.style.setProperty("--d", `${Math.min(idx, 8) * 0.08}s`);
@@ -301,7 +311,7 @@ function showOffice(key) {
 $$(".office-tab, .pin").forEach((t) => t.addEventListener("click", () => showOffice(t.dataset.office)));
 showOffice("sp");
 
-/* Modal: vídeo do YouTube e fotos ampliadas */
+/* Modal: fotos ampliadas */
 const modal = $(".video-modal");
 const frame = $(".video-frame");
 let lastFocus = null;
@@ -320,8 +330,6 @@ function closeModal() {
   document.body.style.overflow = "";
   if (lastFocus) lastFocus.focus();
 }
-$$("[data-video]").forEach((b) => b.addEventListener("click", () => openModal(
-  `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0" title="Vídeo institucional Wechsel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`, false, "Vídeo institucional")));
 $$("[data-lightbox]").forEach((b) => b.addEventListener("click", () => {
   const alt = $("img", b).alt;
   openModal(`<img src="${b.dataset.lightbox}" alt="${alt.replace(/"/g, "&quot;")}">`, true, alt);
